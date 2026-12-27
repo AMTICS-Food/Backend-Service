@@ -21,4 +21,9 @@ public class AuthController {
         restaurants.save(new Restaurant(body.restaurantName().trim(), me.id()));
         return me;
     }
+
+    @GetMapping("/me")
+    public Me me(@AuthenticationPrincipal AuthUser me) {
+        return new Me(me.id(), me.email(), me.role());
+    }
 }
