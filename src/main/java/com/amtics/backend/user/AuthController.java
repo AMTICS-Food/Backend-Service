@@ -26,4 +26,11 @@ public class AuthController {
     public Me me(@AuthenticationPrincipal AuthUser me) {
         return new Me(me.id(), me.email(), me.role());
     }
+
+    private Me create(String email, String password, Role role) {
+        String clean = email.toLowerCase(Locale.ROOT);
+        if (users.existsByEmail(clean)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+        User u = users.save(new User(clean, encoder.encode(password), role));
+        return new Me(u.getId(), u.getEmail(), u.getRole());
+    }
 }
