@@ -1,11 +1,48 @@
 package com.amtics.backend.user;
 
+import com.amtics.backend.restaurant.Restaurant;
+import com.amtics.backend.restaurant.RestaurantRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/auth")
 public class AuthController {
+    public record Register(
+            @NotBlank @Email
+            String email,
+            @NotBlank @Size(min = 8, max = 60)
+            String password) {}
+
+    public record RegisterRestaurant(
+            @NotBlank @Email
+            String email,
+            @NotBlank @Size(min = 8, max = 60)
+            String password,
+            @NotBlank
+            String restaurantName) {}
+
+    public record Me(
+            Long id,
+            String email,
+            Role role) {}
+
+    private final UserRepository users;
+    private final RestaurantRepository restaurants;
+    private final PasswordEncoder encoder;
+
+    public AuthController(UserRepository users, RestaurantRepository restaurants, PasswordEncoder encoder) {
+        this.users = users;
+        this.restaurants = restaurants;
+        this.encoder = encoder;
+    }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
