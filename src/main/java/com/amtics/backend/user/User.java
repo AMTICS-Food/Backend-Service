@@ -13,4 +13,23 @@ public class User {
     private String passwordHash;
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    protected User() {}
+    public User(String email, String passwordHash, Role role) {
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
+    public Long getId() {
+        return id;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+    public Role getRole() {
+        return role;
+    }
 }
