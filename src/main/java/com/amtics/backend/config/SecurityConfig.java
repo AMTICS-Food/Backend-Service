@@ -4,6 +4,7 @@ import com.amtics.backend.user.*;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -58,5 +59,17 @@ public class SecurityConfig {
         return email -> users.findByEmail(email.toLowerCase(Locale.ROOT))
                 .map(u -> new AuthUser(u.getId(), u.getEmail(), u.getPasswordHash(), u.getRole()))
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
+    }
+
+    @Bean
+    CommandLineRunner createAdmin(UserRepository users, PasswordEncoder encoder,
+                                  @Value("${app.admin.email}") String email,
+                                  @Value("${app.admin.password}") String password) {
+        return args -> {
+            String clean = email.toLowerCase(Locale.ROOT);
+            if (!password.isBlank() && !users.existsByEmail(clean)) {
+                users.save(new User(clean, encoder.encode(password), Role.ADMIN));
+            }
+        };
     }
 }
