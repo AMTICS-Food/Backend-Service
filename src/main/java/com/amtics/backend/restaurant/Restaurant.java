@@ -11,4 +11,24 @@ public class Restaurant {
     @Column(unique = true)
     private Long ownerId;
     private boolean approved;
+
+    protected Restaurant() {
+
+    }
+    public Restaurant(String name, Long ownerId) {
+        this.name = name;
+        this.ownerId = ownerId;
+    }
+    public Long getId() {
+        return id;
+    }
+    public String getName() {
+        return name;
+    }
+    public boolean isApproved() {
+        return approved;
+    }
+    public void approve() {
+        approved = true;
+    }
 }
