@@ -13,7 +13,21 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api")
 public class RestaurantController {
+    public record ItemRequest(
+            @NotBlank
+            String name,
+            @Min(100)
+            @Max(1000000)
+            int pricePaise,
+            boolean available) {}
 
+    private final RestaurantRepository restaurants;
+    private final MenuItemRepository menu;
+
+    public RestaurantController(RestaurantRepository restaurants, MenuItemRepository menu) {
+        this.restaurants = restaurants;
+        this.menu = menu;
+    }
     // Public
     @GetMapping("/restaurants")
     public List<Restaurant> list() {
