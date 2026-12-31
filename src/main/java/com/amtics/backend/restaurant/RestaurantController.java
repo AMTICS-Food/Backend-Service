@@ -1,10 +1,12 @@
 package com.amtics.backend.restaurant;
 
 import com.amtics.backend.user.AuthUser;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -29,5 +31,24 @@ public class RestaurantController {
     @GetMapping("/owner/menu")
     public List<MenuItem> myMenu(@AuthenticationPrincipal AuthUser me) {
         return menu.findByRestaurantId(mine(me).getId());
+    }
+
+    @PostMapping("/owner/menu")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MenuItem add(@AuthenticationPrincipal AuthUser me, @Valid @RequestBody ItemRequest body) {
+        MenuItem item = new MenuItem(mine(me).getId());
+        item.update(body.name().trim(), body.pricePaise(), body.available());
+        return menu.save(item);
+    }
+
+    @PutMapping("/owner/menu/{itemId}")
+    @Transactional
+    public MenuItem edit(@AuthenticationPrincipal AuthUser me, @PathVariable Long itemId,
+                         @Valid @RequestBody ItemRequest body) {
+        Long restaurantId = mine(me).getId();
+        MenuItem item = menu.findById(itemId).filter(i -> i.getRestaurantId().equals(restaurantId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item not found"));
+        item.update(body.name().trim(), body.pricePaise(), body.available());
+        return item;
     }
 }
