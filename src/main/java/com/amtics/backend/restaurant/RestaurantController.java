@@ -51,4 +51,22 @@ public class RestaurantController {
         item.update(body.name().trim(), body.pricePaise(), body.available());
         return item;
     }
+
+    // Admin
+    @GetMapping("/admin/restaurants/pending")
+    public List<Restaurant> pending() { return restaurants.findByApproved(false); }
+
+    @PostMapping("/admin/restaurants/{id}/approve")
+    @Transactional
+    public Restaurant approve(@PathVariable Long id) {
+        Restaurant r = restaurants.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant not found"));
+        r.approve();
+        return r;
+    }
+
+    private Restaurant mine(AuthUser me) {
+        return restaurants.findByOwnerId(me.id())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No restaurant"));
+    }
 }
