@@ -1,6 +1,10 @@
 package com.amtics.backend.order;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "food_order", uniqueConstraints = @UniqueConstraint(columnNames = {"restaurantId", "pickupCode"}))
@@ -11,4 +15,22 @@ public class FoodOrder {
             int unitPricePaise,
             int quantity
     ) {}
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Version
+    private long version;
+    private Long studentId;
+    private Long restaurantId;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Line> lines = new ArrayList<>();
+    private int totalPaise;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status = OrderStatus.PENDING_PAYMENT;
+    private String gatewayOrderId;
+    private String paymentId;
+    @JsonIgnore
+    private String pickupCode; // cleared after collection, so the code can't be reused
+    private Instant createdAt = Instant.now();
 }
