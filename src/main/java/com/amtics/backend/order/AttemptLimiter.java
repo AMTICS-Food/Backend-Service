@@ -15,4 +15,9 @@ public class AttemptLimiter {
     {}
     private static final Duration WINDOW = Duration.ofMinutes(5);
     private final Map<Long, Failures> failures = new ConcurrentHashMap<>();
+
+    public boolean blocked(Long ownerId) {
+        Failures f = failures.get(ownerId);
+        return f != null && f.count() >= 5 && f.since().plus(WINDOW).isAfter(Instant.now());
+    }
 }
