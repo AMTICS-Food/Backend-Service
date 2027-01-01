@@ -20,4 +20,13 @@ public class AttemptLimiter {
         Failures f = failures.get(ownerId);
         return f != null && f.count() >= 5 && f.since().plus(WINDOW).isAfter(Instant.now());
     }
+
+    public void failed(Long ownerId) {
+        failures.merge(ownerId, new Failures(1, Instant.now()), (old, fresh) ->
+                old.since().plus(WINDOW).isBefore(fresh.since()) ? fresh : new Failures(old.count() + 1, old.since()));
+    }
+
+    public void reset(Long ownerId) {
+        failures.remove(ownerId);
+    }
 }
