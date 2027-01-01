@@ -54,4 +54,32 @@ public class FoodOrder {
         status = OrderStatus.COLLECTED;
         pickupCode = null;
     }
+
+    public Long getId() {
+        return id;
+    }
+    public Long getStudentId() {
+        return studentId;
+    }
+    public Long getRestaurantId() {
+        return restaurantId;
+    }
+    public List<Line> getLines() {
+        return lines;
+    }
+    public int getTotalPaise() {
+        return totalPaise;
+    }
+    public OrderStatus getStatus() {
+        return status;
+    }
+    public String getGatewayOrderId() {
+        return gatewayOrderId;
+    }
+    public String getPickupCode() {
+        return pickupCode;
+    }
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }
