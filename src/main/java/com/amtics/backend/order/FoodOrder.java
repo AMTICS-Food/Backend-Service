@@ -48,4 +48,10 @@ public class FoodOrder {
         this.pickupCode = pickupCode;
         this.status = OrderStatus.PAID;
     }
+
+    public void ready() { status = OrderStatus.READY; }
+    public void collected() {
+        status = OrderStatus.COLLECTED;
+        pickupCode = null;
+    }
 }
