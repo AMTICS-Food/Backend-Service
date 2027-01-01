@@ -33,4 +33,12 @@ public class FoodOrder {
     @JsonIgnore
     private String pickupCode; // cleared after collection, so the code can't be reused
     private Instant createdAt = Instant.now();
+
+    protected FoodOrder() {}
+    public FoodOrder(Long studentId, Long restaurantId, List<Line> lines) {
+        this.studentId = studentId;
+        this.restaurantId = restaurantId;
+        this.lines = new ArrayList<>(lines);
+        this.totalPaise = lines.stream().mapToInt(l -> l.unitPricePaise() * l.quantity()).sum();
+    }
 }
