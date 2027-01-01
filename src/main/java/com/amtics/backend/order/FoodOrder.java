@@ -41,4 +41,11 @@ public class FoodOrder {
         this.lines = new ArrayList<>(lines);
         this.totalPaise = lines.stream().mapToInt(l -> l.unitPricePaise() * l.quantity()).sum();
     }
+
+    public void awaitPayment(String gatewayOrderId) { this.gatewayOrderId = gatewayOrderId; }
+    public void paid(String paymentId, String pickupCode) {
+        this.paymentId = paymentId;
+        this.pickupCode = pickupCode;
+        this.status = OrderStatus.PAID;
+    }
 }
